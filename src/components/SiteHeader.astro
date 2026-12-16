@@ -1,0 +1,16 @@
+---
+import MobileNav from './MobileNav.astro';
+import Logo from './Logo.astro';
+import { site } from '../config/site';
+const links = [
+  { href: '/#producto', label: 'Producto' },
+  { href: '/#integraciones', label: 'Integraciones' },
+  { href: '/#precios', label: 'Precios' },
+  { href: '/#seguridad', label: 'Seguridad' },
+  { href: '/#faq', label: 'Preguntas' },
+  { href: '/demo', label: 'Agendar demo' },
+];
+---
+<MobileNav brand={site.name} links={links} cta={{ href: '/demo#prueba', label: 'Probar gratis' }}>
+  <Fragment slot="logo"><Logo /><span class="sr-only"> — inicio</span></Fragment>
+</MobileNav>

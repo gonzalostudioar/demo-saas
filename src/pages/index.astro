@@ -1,0 +1,494 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HeroMockup from '../components/HeroMockup.astro';
+import LeadForm from '../components/LeadForm.astro';
+import FAQ from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { plans, softwareSchema } from '../lib/schema';
+import { waLink } from '../config/site';
+import '../styles/theme.css';
+
+const customers = [
+  { n: 'Distribuidora Lumbre', c: 'w1' },
+  { n: 'TALLER NORTE', c: 'w2' },
+  { n: 'ancla/gym', c: 'w3' },
+  { n: 'Vetra Logística', c: 'w4' },
+  { n: 'Colegio San Ulises', c: 'w5' },
+  { n: 'AGRO CUYÉN', c: 'w6' },
+  { n: 'doña rosa ferretería', c: 'w7' },
+];
+
+const sheet = [
+  ['Taller Norte', '412.300', '05/11', '???', 'llamar de nuevo, no atiende'],
+  ['Vetra Log.', '1.120.000', '02/12', 'VENCIDO', '¿mandó comprobante x mail?'],
+  ['Gimnasio Ancla', '96.500', 'hoy', '', 'avisar x wsp (desde mi cel)'],
+  ['Colegio S. U.', '238.900', '20/12', '', 'FACTURAR!!'],
+  ['Ferret. Doña Rosa', '184.000', '12/12', 'pagó?', 'ver home banking'],
+];
+
+const flow = [
+  { t: '−3 días · 09:00', h: 'Aviso amable por WhatsApp', d: 'Con el detalle de la factura y el link de pago.', i: 'chat' },
+  { t: 'Día 0 · 09:00', h: 'Email + WhatsApp con la factura', d: 'Desde tu número y tu dominio, con tu tono.', i: 'mail' },
+  { t: 'Día 0 · 14:32', h: 'Pago acreditado y conciliado', d: 'Mercado Pago o transferencia al CVU del cliente.', i: 'check', ok: true },
+  { t: 'Día 0 · 14:32', h: 'Factura emitida en ARCA', d: 'Con CAE, enviada al cliente sin que nadie la toque.', i: 'doc', ok: true },
+];
+
+const integrations = [
+  { m: 'MP', n: 'Mercado Pago', d: 'Links de pago, QR y tarjetas en cuotas. La acreditación llega al instante y concilia sola.', main: true },
+  { m: 'AR', n: 'ARCA (ex AFIP)', d: 'Facturas A, B y C, notas de crédito y débito con CAE. Varios puntos de venta.', main: true },
+  { m: 'WA', n: 'WhatsApp Business', d: 'Plantillas aprobadas, confirmación de lectura y respuestas en la ficha del cliente.', main: true },
+  { m: 'GC', n: 'Google Calendar', d: 'Cada promesa de pago o llamada pendiente aparece en el calendario de quien la tiene asignada.', main: true },
+  { m: 'CVU', n: 'Transferencias', d: 'Un CVU por cliente para identificar quién pagó sin pedir comprobantes.' },
+  { m: '@', n: 'Email propio', d: 'Envíos desde tu dominio con SPF y DKIM configurados.' },
+  { m: '{ }', n: 'API y webhooks', d: 'Conectá tu ERP o tu sistema de gestión en una tarde.' },
+  { m: 'CSV', n: 'Excel y CSV', d: 'Importá clientes y saldos de tu planilla en dos minutos.' },
+];
+
+const metrics = [
+  { pre: '−', n: 38, suf: '%', l: 'en días de cobro promedio (DSO) durante los primeros 90 días.' },
+  { pre: '', n: 11, suf: ' h', l: 'por semana que el equipo de administración deja de dedicar a perseguir pagos.' },
+  { pre: '', n: 94, suf: '%', l: 'de los pagos se concilian solos, sin abrir el extracto bancario.' },
+  { pre: '', n: 1200, suf: '+', l: 'pymes de 19 provincias cobran hoy con Cobrova.', fmt: true },
+];
+
+const faq = [
+  { q: '¿Tengo que dejar mi sistema de facturación actual?', a: 'No. Podés seguir facturando donde lo hacés hoy e importar los comprobantes a Cobrova por planilla, API o webhooks. Si querés, Cobrova también emite la factura en ARCA automáticamente cuando se acredita el pago.' },
+  { q: '¿Cobrova cobra una comisión por cada pago?', a: 'No. Pagás solo el plan mensual. Los cobros van directo a tu cuenta de Mercado Pago o a tu banco; las comisiones de Mercado Pago son las de tu propia cuenta.' },
+  { q: '¿Desde qué número salen los WhatsApp?', a: 'En los planes Inicial y Pyme podés usar tu número de WhatsApp Business o un número verificado de Cobrova con el nombre de tu empresa. En el plan Empresa te ayudamos a verificar un número propio dedicado.' },
+  { q: '¿Sirve si soy monotributista?', a: 'Sí. Cobrova emite facturas C y el plan Inicial está pensado para profesionales y monotributistas que cobran abonos o cuotas todos los meses.' },
+  { q: '¿Qué pasa cuando termina la prueba de 14 días?', a: 'Elegís un plan o la cuenta queda en pausa. No pedimos tarjeta para empezar y no se cobra nada automáticamente. Tus datos quedan guardados 60 días por si volvés.' },
+  { q: '¿Cuánto tardo en tenerlo funcionando?', a: 'La mayoría de las cuentas manda su primera secuencia el mismo día: importás la planilla de clientes, conectás Mercado Pago y elegís una de las plantillas de mensajes. En los planes Pyme y Empresa te acompañamos en una videollamada.' },
+  { q: '¿Puedo cancelar cuando quiera?', a: 'Sí, desde la configuración de la cuenta y sin penalidades. En el plan anual se reintegra la parte proporcional de los meses no usados.' },
+];
+
+const testimonials = [
+  { q: 'Lo que más nos sirvió es que la factura sale sola cuando entra la transferencia. Antes las hacíamos a fin de mes y siempre se escapaba alguna.', n: 'Diego R.', r: 'Socio gerente · Taller Norte, Córdoba', m: 'DR' },
+  { q: 'Cobramos cuotas a 380 familias. Los recordatorios por WhatsApp hicieron en un trimestre más que tres años de mails.', n: 'Lucía F.', r: 'Administración · Colegio San Ulises, Mendoza', m: 'LF' },
+  { q: 'Con un CVU por cliente ya no tengo que adivinar de quién es cada transferencia. Me ahorra medio día por semana.', n: 'Pablo G.', r: 'Contador externo · Estudio G&A, La Plata', m: 'PG' },
+];
+
+const security = [
+  { i: 'bank', h: 'La plata nunca pasa por Cobrova', d: 'Los pagos se acreditan directo en tu cuenta de Mercado Pago o tu banco. No retenemos fondos.' },
+  { i: 'lock', h: 'Cifrado en tránsito y en reposo', d: 'TLS 1.3 en todas las conexiones, AES-256 en la base de datos y backups diarios cifrados.' },
+  { i: 'key', h: 'Certificado de ARCA en bóveda', d: 'Tu certificado digital se guarda cifrado y aislado. Nadie del equipo puede verlo ni exportarlo.' },
+  { i: 'users', h: 'Permisos por rol y doble factor', d: 'Definí quién ve saldos, quién emite facturas y quién solo envía recordatorios. Doble factor activable para todo el equipo.' },
+  { i: 'eye', h: 'Registro de auditoría', d: 'Cada exportación, cambio de importe o anulación queda registrada con usuario, fecha e IP.' },
+  { i: 'shield', h: 'Datos personales bajo la Ley 25.326', d: 'Servidores en Sudamérica, contrato de tratamiento de datos y borrado a pedido.' },
+];
+---
+<Base schema={softwareSchema}>
+  <SiteHeader slot="header" />
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <a class="pill" href="#facturacion"><span class="pill-tag mono">Nuevo</span> <span class="pill-long">La factura de ARCA ahora sale sola al acreditarse el pago</span><span class="pill-short">Factura ARCA automática al cobrar</span> <Icon name="arrow" size={14} /></a>
+      <h1>Cobrá a tiempo.<br /><span class="dim">Sin perseguir a&nbsp;nadie.</span></h1>
+      <p class="hero-sub">Cobrova manda los recordatorios por WhatsApp y email, cobra con Mercado Pago o transferencia, concilia cada pago y emite la factura en ARCA. Para pymes que hoy cobran con una planilla y mucha paciencia.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="/demo#prueba">Probar gratis 14 días <Icon name="arrow" size={16} /></a>
+        <a class="btn btn-ghost btn-lg" href="/demo"><Icon name="calendar" size={16} /> Agendar demo</a>
+      </div>
+      <p class="hero-note mono">Sin tarjeta <span aria-hidden="true">·</span> Lista en una tarde <span aria-hidden="true">·</span> Soporte humano en español</p>
+    </div>
+    <div class="container hero-mock">
+      <HeroMockup />
+    </div>
+  </section>
+
+  <!-- LOGOS -->
+  <section class="logos" aria-labelledby="logos-t">
+    <div class="container">
+      <h2 id="logos-t" class="logos-t">Más de 1.200 pymes de Argentina ya cobran con Cobrova</h2>
+      <ul class="logos-row">
+        {customers.map((c) => <li class={`wm ${c.c}`}>{c.n}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROBLEMA → SOLUCIÓN -->
+  <section class="section" id="problema" aria-labelledby="prob-t">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>El problema</p>
+        <h2 id="prob-t">Hoy la cobranza vive en una planilla, en tu WhatsApp personal <span class="dim">y en la memoria de alguien.</span></h2>
+      </div>
+      <div class="ps">
+        <div class="ps-col ps-before" data-reveal>
+          <div class="ps-label mono"><Icon name="x" size={14} /> Así se cobra hoy</div>
+          <div class="sheet" role="img" aria-label="Planilla de cobranzas desordenada con estados dudosos y notas como llamar de nuevo o ver home banking">
+            <div class="sheet-bar mono" aria-hidden="true">cobranzas_dic_FINAL_v3 (2).xlsx</div>
+            <div class="sheet-grid mono" aria-hidden="true">
+              <span class="sh">Cliente</span><span class="sh r">Monto</span><span class="sh">Vence</span><span class="sh">Estado</span><span class="sh">Notas</span>
+              {sheet.map((r) => r.map((c, j) => <span class={`${j === 1 ? 'r' : ''} ${c === 'VENCIDO' ? 'red' : ''} ${c === '???' || c === 'pagó?' ? 'amb' : ''}`}>{c}</span>))}
+            </div>
+          </div>
+          <ul class="pains">
+            <li><b>11 h por semana</b> mandando mensajes y revisando el home banking.</li>
+            <li><b>1 de cada 4 facturas</b> se cobra después del vencimiento.</li>
+            <li><b>Nadie sabe</b> cuánta plata entra la semana que viene.</li>
+          </ul>
+        </div>
+        <div class="ps-col ps-after" data-reveal>
+          <div class="ps-label mono ok"><Icon name="check" size={14} /> Así se cobra con Cobrova</div>
+          <ol class="flow">
+            {flow.map((f) => (
+              <li class={f.ok ? 'ok' : ''}>
+                <span class="flow-ico"><Icon name={f.i} size={15} /></span>
+                <span class="flow-t mono">{f.t}</span>
+                <b>{f.h}</b>
+                <span class="flow-d">{f.d}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="ps-foot">Si no paga, la secuencia sigue sola: segundo aviso a los 5 días y una tarea de llamada en el calendario a los 15.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section features" id="producto" aria-labelledby="feat-t">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>Producto</p>
+        <h2 id="feat-t">Del recordatorio a la factura, <span class="dim">sin que nadie copie y pegue nada.</span></h2>
+      </div>
+
+      <!-- 01 Secuencias -->
+      <article class="feat" data-reveal>
+        <div class="feat-copy">
+          <p class="feat-n mono">01 — Secuencias</p>
+          <h3>Recordatorios que suenan a vos, no a un robot.</h3>
+          <p>Armás la secuencia una vez: cuándo avisar, por qué canal y con qué tono. Cobrova la aplica a cada factura, frena cuando el cliente paga y te avisa cuando alguien responde.</p>
+          <ul class="checks">
+            <li><Icon name="check" size={16} /> Plantillas por segmento: mayoristas, abonos, cuotas</li>
+            <li><Icon name="check" size={16} /> Variables con nombre, importe, vencimiento y link</li>
+            <li><Icon name="check" size={16} /> Pausa automática si hay un reclamo abierto</li>
+          </ul>
+        </div>
+        <div class="feat-ui ui-seq" aria-hidden="true">
+          <div class="panel seq">
+            <div class="panel-h"><b>Mayoristas · 30 días</b><span class="chip ok">Activa</span></div>
+            <ol>
+              <li><span class="mono">−3 d</span><span class="ch wa"><Icon name="chat" size={12} /> WhatsApp</span><span>Aviso amable</span></li>
+              <li><span class="mono">0 d</span><span class="ch ml"><Icon name="mail" size={12} /> Email + WA</span><span>Factura y link de pago</span></li>
+              <li><span class="mono">+5 d</span><span class="ch wa"><Icon name="chat" size={12} /> WhatsApp</span><span>Segundo aviso</span></li>
+              <li><span class="mono">+15 d</span><span class="ch cal"><Icon name="calendar" size={12} /> Tarea</span><span>Llamar · Google Calendar</span></li>
+            </ol>
+          </div>
+          <div class="bubble">
+            <p>Hola Martín, te recordamos que la factura <b>FB 0003-00004519</b> por <b>$ 96.500</b> vence hoy. Podés pagarla acá:</p>
+            <span class="bubble-link mono">cobrova.app/p/8KX2</span>
+            <p class="bubble-sign">Gracias, Distribuidora Lumbre</p>
+            <span class="bubble-meta mono">09:00 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m1 5 3 3 6-7M6 8l1 1 6-8"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 Cobro -->
+      <article class="feat feat-rev" id="cobro" data-reveal>
+        <div class="feat-copy">
+          <p class="feat-n mono">02 — Cobro y conciliación</p>
+          <h3>Un link, todos los medios. Y cada peso en su factura.</h3>
+          <p>El cliente paga con Mercado Pago, tarjeta en cuotas o transferencia a su CVU exclusivo. Cobrova identifica el pago, lo imputa a la factura correcta y frena los recordatorios.</p>
+          <ul class="checks">
+            <li><Icon name="check" size={16} /> Pagos parciales y a cuenta</li>
+            <li><Icon name="check" size={16} /> Conciliación por CVU, CUIT e importe</li>
+            <li><Icon name="check" size={16} /> Cero comisión extra de Cobrova</li>
+          </ul>
+        </div>
+        <div class="feat-ui ui-pay" aria-hidden="true">
+          <div class="panel pay">
+            <span class="pay-from mono">Distribuidora Lumbre te envió una factura</span>
+            <span class="pay-amt">$ 184.000<small>,00</small></span>
+            <span class="pay-ref mono">FA 0003-00004512 · vence 12/12/2026</span>
+            <ul class="pay-opts">
+              <li class="sel"><span class="radio"></span>Mercado Pago <em>dinero en cuenta o tarjeta</em></li>
+              <li><span class="radio"></span>Transferencia <em class="mono">CVU 0000003100 0123 4567 89</em></li>
+              <li><span class="radio"></span>Tarjeta de crédito <em>hasta 3 cuotas</em></li>
+            </ul>
+            <span class="btn btn-primary btn-block">Pagar $ 184.000</span>
+          </div>
+          <div class="panel match">
+            <div class="match-row"><span class="mono dimc">Transferencia</span><b>$ 184.000</b><span class="mono dimc">30-71458812-4</span></div>
+            <div class="match-link"><span></span><i class="chip ok"><Icon name="check" size={11} stroke={2.4} /> Coincidencia 100%</i><span></span></div>
+            <div class="match-row"><span class="mono dimc">Factura</span><b>FA 0003-00004512</b><span class="mono dimc">Ferretería Doña Rosa</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 Facturación -->
+      <article class="feat" id="facturacion" data-reveal>
+        <div class="feat-copy">
+          <p class="feat-n mono">03 — Facturación ARCA</p>
+          <h3>La factura sale sola cuando entra la plata.</h3>
+          <p>Conectás tu certificado de ARCA una vez. Cuando se acredita un pago, Cobrova emite el comprobante que corresponde, obtiene el CAE y se lo manda al cliente con el recibo.</p>
+          <ul class="checks">
+            <li><Icon name="check" size={16} /> Facturas A, B y C, notas de crédito y débito</li>
+            <li><Icon name="check" size={16} /> Varios puntos de venta y razones sociales</li>
+            <li><Icon name="check" size={16} /> Libro IVA Ventas listo para tu contador</li>
+          </ul>
+        </div>
+        <div class="feat-ui ui-inv" aria-hidden="true">
+          <div class="panel inv">
+            <div class="inv-top">
+              <div><span class="inv-letter">A</span></div>
+              <div class="inv-meta mono"><b>Factura N° 0003-00004512</b><span>Fecha 12/12/2026</span><span>Distribuidora Lumbre SRL · 30-71598402-7</span></div>
+            </div>
+            <div class="inv-lines mono">
+              <span>Abono mensual reposición · dic</span><span class="r">152.066,12</span>
+              <span>IVA 21%</span><span class="r">31.933,88</span>
+              <span class="tot">Total</span><span class="r tot">$ 184.000,00</span>
+            </div>
+            <div class="inv-cae">
+              <svg class="qr" viewBox="0 0 21 21" width="54" height="54"><path fill="currentColor" d="M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zm2 2v3h3V2zM0 14h7v7H0zm2 2v3h3v-3zM9 0h2v2H9zm2 2h2v3h-2zM8 5h2v2H8zm1 3h3v2H9zM0 9h2v2H0zm3 0h3v2H3zm10 0h2v3h-2zm3-1h2v2h-2zm2 3h3v2h-3zM9 12h2v3H9zm3 2h3v2h-3zm4 1h2v3h-2zm-7 3h3v3H9zm4 1h2v2h-2zm6 0h2v2h-2zM12 11h1v1h-1z"/></svg>
+              <div class="mono"><span>CAE <b>76491235408211</b></span><span>Vto. CAE 22/12/2026</span><span class="chip ok">Autorizado por ARCA</span></div>
+            </div>
+          </div>
+          <ol class="log mono">
+            <li><span>14:32:05</span> Pago acreditado · Mercado Pago</li>
+            <li><span>14:32:08</span> Comprobante autorizado · CAE recibido</li>
+            <li><span>14:32:09</span> PDF + recibo enviados a pagos@donarosa.example.com</li>
+          </ol>
+        </div>
+      </article>
+
+      <!-- 04 Reportes -->
+      <article class="feat feat-rev" id="reportes" data-reveal>
+        <div class="feat-copy">
+          <p class="feat-n mono">04 — Proyección de caja</p>
+          <h3>Sabé cuánta plata entra la semana que viene.</h3>
+          <p>Con el historial de pago de cada cliente, Cobrova proyecta tu caja a 8 semanas y te muestra quién viene atrasándose antes de que sea un problema.</p>
+          <ul class="checks">
+            <li><Icon name="check" size={16} /> Antigüedad de deuda por cliente y por vendedor</li>
+            <li><Icon name="check" size={16} /> Alertas cuando un cliente cambia su patrón de pago</li>
+            <li><Icon name="check" size={16} /> Exportá a Excel o compartí un link de solo lectura</li>
+          </ul>
+        </div>
+        <div class="feat-ui ui-rep" aria-hidden="true">
+          <div class="panel proj">
+            <div class="panel-h"><b>Caja proyectada · 8 semanas</b><span class="mono dimc">en millones de $</span></div>
+            <svg class="proj-svg" viewBox="0 0 400 160" preserveAspectRatio="none">
+              <defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6f26b" stop-opacity=".28"/><stop offset="1" stop-color="#c6f26b" stop-opacity="0"/></linearGradient></defs>
+              <g class="grid-l"><path d="M0 40h400M0 80h400M0 120h400"/></g>
+              <path d="M0 118 L57 104 L114 96 L171 84" fill="none" class="pl-real"/>
+              <path d="M171 84 L228 70 L285 74 L342 56 L400 44 L400 160 L171 160 Z" fill="url(#pg)"/>
+              <path d="M171 84 L228 70 L285 74 L342 56 L400 44" fill="none" class="pl-proj"/>
+              <path d="M171 84 L228 80 L285 90 L342 76 L400 70 L400 44 L342 56 L285 74 L228 70 Z" class="pl-band"/>
+              <circle cx="171" cy="84" r="4" class="pl-dot"/>
+              <line x1="171" x2="171" y1="0" y2="160" class="pl-now"/>
+            </svg>
+            <div class="proj-x mono"><span>S47</span><span>S48</span><span>S49</span><span>Hoy</span><span>S51</span><span>S52</span><span>S1</span><span>S2</span></div>
+          </div>
+          <div class="panel aging">
+            <div class="panel-h"><b>Antigüedad de deuda</b></div>
+            <ul>
+              <li><span class="mono">0–30 d</span><span class="ab"><i style="width:78%"></i></span><span class="mono r">$ 9,8 M</span></li>
+              <li><span class="mono">31–60 d</span><span class="ab"><i class="a2" style="width:26%"></i></span><span class="mono r">$ 2,1 M</span></li>
+              <li><span class="mono">61–90 d</span><span class="ab"><i class="a3" style="width:10%"></i></span><span class="mono r">$ 0,7 M</span></li>
+              <li><span class="mono">+90 d</span><span class="ab"><i class="a4" style="width:5%"></i></span><span class="mono r">$ 0,3 M</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INTEGRACIONES -->
+  <section class="section integ" id="integraciones" aria-labelledby="int-t">
+    <div class="container">
+      <div class="sec-head sec-head-split" data-reveal>
+        <div>
+          <p class="eyebrow mono"><span class="sq"></span>Integraciones</p>
+          <h2 id="int-t">Se conecta con lo que ya usás. <span class="dim">En minutos, sin programadores.</span></h2>
+        </div>
+        <p class="sec-lead">Cuatro integraciones nativas cubren el 90% de la operación de una pyme argentina. Para el resto, API abierta y webhooks.</p>
+      </div>
+      <ul class="int-grid">
+        {integrations.map((it) => (
+          <li class={`int ${it.main ? 'int-main' : ''}`} data-reveal>
+            <span class="int-m mono" aria-hidden="true">{it.m}</span>
+            <div>
+              <h3>{it.n}</h3>
+              <p>{it.d}</p>
+            </div>
+            {it.main && <span class="int-s mono"><i></i>Nativa</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- MÉTRICAS -->
+  <section class="section metrics" id="resultados" aria-labelledby="met-t">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>Resultados</p>
+        <h2 id="met-t">Menos días en la calle. <span class="dim">Más caja para trabajar.</span></h2>
+      </div>
+      <dl class="met-grid">
+        {metrics.map((m) => (
+          <div class="met" data-reveal>
+            <dt class="met-n"><span class="count" data-count={m.n} data-pre={m.pre} data-suf={m.suf} data-fmt={m.fmt ? '1' : ''}>{m.pre}{m.fmt ? m.n.toLocaleString('es-AR') : m.n}{m.suf}</span></dt>
+            <dd>{m.l}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="met-note mono">Promedios de cuentas con más de 6 meses de uso. Cifras ficticias de demostración.</p>
+    </div>
+  </section>
+
+  <!-- PRECIOS -->
+  <section class="section pricing" id="precios" aria-labelledby="pri-t">
+    <div class="container">
+      <div class="sec-head center" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>Precios</p>
+        <h2 id="pri-t">Un precio fijo por mes. <span class="dim">Sin comisión por cobro.</span></h2>
+        <div class="bill" role="group" aria-label="Período de facturación">
+          <button type="button" class="bill-b" data-bill="m" aria-pressed="true">Mensual</button>
+          <button type="button" class="bill-b" data-bill="y" aria-pressed="false">Anual <span class="save mono">−20%</span></button>
+        </div>
+      </div>
+      <div class="plans">
+        {plans.map((p) => (
+          <article class={`plan ${p.featured ? 'plan-hot' : ''}`} data-reveal>
+            {p.featured && <span class="plan-badge mono">Más elegido</span>}
+            <h3>{p.name}</h3>
+            <p class="plan-for">{p.for}</p>
+            <p class="price">
+              <span class="cur mono">USD</span>
+              <span class="amt" data-m={p.monthly} data-y={p.annual}>{p.monthly}</span>
+              <span class="per">/mes<br /><small>+ IVA</small></span>
+            </p>
+            <p class="plan-bill mono" data-m="Facturación mensual" data-y={`USD ${p.annual * 12} por año`}>Facturación mensual</p>
+            <p class="plan-limit"><Icon name="doc" size={15} /> {p.limit}</p>
+            <ul class="checks">
+              {p.features.map((f) => <li><Icon name="check" size={16} /> {f}</li>)}
+            </ul>
+            <a class={`btn btn-block ${p.featured ? 'btn-primary' : 'btn-ghost'}`} href="/demo#prueba">Probar {p.name} gratis</a>
+          </article>
+        ))}
+      </div>
+      <p class="plans-note">Todos los planes incluyen 14 días de prueba sin tarjeta. Se factura en pesos al tipo de cambio oficial del día. ¿Más de 5.000 comprobantes por mes? <a href="/demo">Hablemos</a>.</p>
+    </div>
+  </section>
+
+  <!-- TESTIMONIOS -->
+  <section class="section testis" id="clientes" aria-labelledby="tes-t">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>Clientes</p>
+        <h2 id="tes-t">Lo que cambia cuando la cobranza <span class="dim">deja de depender de una persona.</span></h2>
+      </div>
+      <div class="tes-grid">
+        <figure class="tes tes-big" data-reveal>
+          <div class="tes-stat"><span class="mono">Vencido</span><b>−52%</b><span class="mono">en 60 días</span></div>
+          <blockquote><p>“Teníamos 4 millones vencidos y una planilla que nadie quería abrir. A los dos meses el vencido bajó a la mitad y dejé de llamar clientes los viernes a la tarde.”</p></blockquote>
+          <figcaption><span class="av" aria-hidden="true">CM</span><span><b>Carla M.</b><small>Jefa de administración · Distribuidora Lumbre, Rosario</small></span></figcaption>
+        </figure>
+        {testimonials.map((t) => (
+          <figure class="tes" data-reveal>
+            <blockquote><p>“{t.q}”</p></blockquote>
+            <figcaption><span class="av" aria-hidden="true">{t.m}</span><span><b>{t.n}</b><small>{t.r}</small></span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SEGURIDAD -->
+  <section class="section secu" id="seguridad" aria-labelledby="sec-t">
+    <div class="container secu-in">
+      <div>
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow mono"><span class="sq"></span>Seguridad y cumplimiento</p>
+          <h2 id="sec-t">Tu plata nunca pasa por Cobrova. <span class="dim">Tus datos, bajo llave.</span></h2>
+        </div>
+        <ul class="secu-list">
+          {security.map((s) => (
+            <li data-reveal>
+              <span class="secu-i"><Icon name={s.i} size={18} /></span>
+              <div><h3>{s.h}</h3><p>{s.d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="term" data-reveal aria-hidden="true">
+        <div class="term-bar mono"><span class="dots"><i></i><i></i><i></i></span> auditoría · últimos eventos</div>
+        <ol class="term-body mono">
+          <li><span class="t">14:32:08</span><span class="g">OK</span><span class="m">factura.emitida FA 0003-00004512</span><span class="u">sistema</span></li>
+          <li><span class="t">14:10:51</span><span class="b">INFO</span><span class="m">reporte.exportado aging_dic.xlsx</span><span class="u">carla.m</span></li>
+          <li><span class="t">13:58:02</span><span class="y">WARN</span><span class="m">importe.modificado FB 0003-00004519</span><span class="u">diego.r</span></li>
+          <li><span class="t">13:41:17</span><span class="g">OK</span><span class="m">sesion.iniciada 2FA · 181.47.x.x</span><span class="u">lucia.f</span></li>
+          <li><span class="t">12:05:44</span><span class="b">INFO</span><span class="m">rol.actualizado cobranzas → solo lectura</span><span class="u">carla.m</span></li>
+          <li><span class="t">11:30:00</span><span class="g">OK</span><span class="m">backup.diario cifrado AES-256</span><span class="u">sistema</span></li>
+          <li class="cursor"><span class="t">—</span><span class="caret"></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq-sec" id="faq" aria-labelledby="faq-t">
+    <div class="container faq-in">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow mono"><span class="sq"></span>Preguntas frecuentes</p>
+        <h2 id="faq-t">Lo que nos preguntan <span class="dim">antes de empezar.</span></h2>
+        <p class="sec-lead">¿Otra duda? <a href={waLink('Hola! Tengo una consulta sobre Cobrova.')} target="_blank" rel="noopener">Escribinos por WhatsApp</a> y te responde una persona del equipo.</p>
+      </div>
+      <FAQ items={faq} />
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="final" id="empezar" aria-labelledby="fin-t">
+    <div class="container">
+      <div class="final-card" data-reveal>
+        <div class="final-glow" aria-hidden="true"></div>
+        <p class="eyebrow mono"><span class="sq"></span>14 días gratis · sin tarjeta</p>
+        <h2 id="fin-t">Tu próxima cobranza puede salir sola.</h2>
+        <p class="final-sub">Dejanos tu email y la empresa: te armamos la cuenta con una secuencia lista para usar.</p>
+        <LeadForm variant="inline" />
+        <p class="final-alt">¿Preferís verlo primero? <a href="/demo">Agendá una demo de 20 minutos <Icon name="arrow" size={14} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <SiteFooter slot="footer" />
+  <WhatsAppButton message="Hola! Quiero saber más sobre Cobrova." label="Hablar con ventas por WhatsApp" />
+</Base>
+
+<script>
+  // Toggle mensual / anual
+  const bill = document.querySelectorAll<HTMLButtonElement>('.bill-b');
+  bill.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.bill as 'm' | 'y';
+    bill.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.amt, .plan-bill').forEach((el) => { el.textContent = el.dataset[k] ?? el.textContent; });
+    document.querySelector('.pricing')?.classList.toggle('is-annual', k === 'y');
+  }));
+
+  // Contadores animados (con prefers-reduced-motion quedan con el valor final, que ya viene en el HTML)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const counters = document.querySelectorAll<HTMLElement>('.count');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const fmt = (el: HTMLElement, v: number) => `${el.dataset.pre}${el.dataset.fmt ? v.toLocaleString('es-AR') : v}${el.dataset.suf}`;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement; io.unobserve(el);
+      const end = Number(el.dataset.count); const t0 = performance.now(); const dur = 1400;
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur); const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(el, Math.round(end * eased));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    counters.forEach((c) => { c.textContent = fmt(c, 0); io.observe(c); });
+  }
+</script>

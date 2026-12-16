@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+import { softwareSchema } from '../lib/schema';
+import '../styles/theme.css';
+
+const agenda = [
+  { t: '00:00', h: 'Diagnóstico', d: 'Cuántas facturas emitís, cómo cobrás hoy y dónde se traba la plata.' },
+  { t: '05:00', h: 'Tu primera secuencia', d: 'La armamos en vivo con tus plazos, tus canales y tu tono.' },
+  { t: '12:00', h: 'Cobro, conciliación y ARCA', d: 'Un pago de prueba que se acredita, se concilia y se factura solo.' },
+  { t: '17:00', h: 'Plan y migración', d: 'Qué plan te conviene y cómo importamos tus clientes sin frenar la operación.' },
+];
+---
+<Base title="Agendar demo o probar gratis" description="Pedí una demo de 20 minutos de Cobrova o empezá la prueba gratis de 14 días sin tarjeta. Te respondemos en menos de 2 horas hábiles." schema={softwareSchema}>
+  <SiteHeader slot="header" />
+  <section class="demo-page">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="container demo-in">
+      <div class="demo-copy">
+        <p class="eyebrow mono"><span class="sq"></span>Demo personalizada · 20 minutos</p>
+        <h1>Mirá Cobrova funcionando <span class="dim">con tus propios números.</span></h1>
+        <p class="hero-sub">Sin presentaciones eternas: en 20 minutos armamos una secuencia real para tu empresa y te mostramos un cobro completo, del recordatorio a la factura.</p>
+      </div>
+      <div class="demo-form" id="prueba">
+        <div class="form-card">
+          <p class="form-title" data-mode-title data-title-demo="Agendá tu demo" data-title-prueba="Creá tu cuenta de prueba">Agendá tu demo</p>
+          <LeadForm variant="full" />
+        </div>
+      </div>
+      <div class="demo-more">
+          <ol class="agenda">
+            {agenda.map((a) => (
+              <li><span class="mono">{a.t}</span><div><h2>{a.h}</h2><p>{a.d}</p></div></li>
+            ))}
+          </ol>
+          <ul class="demo-trust mono">
+            <li><Icon name="clock" size={15} /> Respuesta en menos de 2 h hábiles</li>
+            <li><Icon name="shield" size={15} /> Sin compromiso ni tarjeta</li>
+          </ul>
+          <figure class="demo-quote">
+            <blockquote><p>“En la demo armamos la secuencia de mayoristas y la dejamos andando ese mismo día.”</p></blockquote>
+            <figcaption><span class="av" aria-hidden="true">CM</span><span><b>Carla M.</b><small>Distribuidora Lumbre, Rosario</small></span></figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+  <SiteFooter slot="footer" />
+</Base>

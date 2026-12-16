@@ -1,0 +1,46 @@
+---
+import Logo from './Logo.astro';
+import { site, waLink } from '../config/site';
+const year = 2026;
+---
+<footer class="foot">
+  <div class="container foot-grid">
+    <div class="foot-brand">
+      <Logo />
+      <p>Cobranzas automáticas para pymes de Argentina. Recordatorios, cobro, conciliación y factura electrónica en un solo lugar.</p>
+      <p class="status-line"><span class="dot-live" aria-hidden="true"></span> Todos los sistemas operativos</p>
+    </div>
+    <nav class="foot-col" aria-label="Producto">
+      <p class="foot-h">Producto</p>
+      <ul>
+        <li><a href="/#producto">Secuencias de cobro</a></li>
+        <li><a href="/#cobro">Links de pago y conciliación</a></li>
+        <li><a href="/#facturacion">Facturación ARCA</a></li>
+        <li><a href="/#reportes">Proyección de caja</a></li>
+        <li><a href="/#integraciones">Integraciones</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="Empezar">
+      <p class="foot-h">Empezar</p>
+      <ul>
+        <li><a href="/demo#prueba">Probar gratis 14 días</a></li>
+        <li><a href="/demo">Agendar una demo</a></li>
+        <li><a href="/#precios">Precios</a></li>
+        <li><a href="/#faq">Preguntas frecuentes</a></li>
+      </ul>
+    </nav>
+    <div class="foot-col">
+      <p class="foot-h">Contacto</p>
+      <ul>
+        <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+        <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp {site.contact.phone}</a></li>
+        <li>{site.contact.hours}</li>
+        <li>{site.contact.address}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="container foot-base">
+    <p>© {year} Cobrova S.A.S. · Proyecto conceptual de portfolio: empresa ficticia, no es un cliente real.</p>
+    <p class="mono">Hecho en Buenos Aires · v4.12.0</p>
+  </div>
+</footer>

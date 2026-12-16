@@ -1,0 +1,116 @@
+---
+/**
+ * Formulario de alta de prueba / pedido de demo. Usa el mismo proveedor que ContactForm (site.form):
+ * con 'whatsapp' arma un mensaje legible en español y abre WhatsApp.
+ * variant 'inline': email + empresa en una fila (CTA final de la home).
+ * variant 'full': formulario completo de /demo con selector "Agendar demo / Probar gratis" (#prueba lo preselecciona).
+ */
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+interface Props { variant?: 'inline' | 'full' }
+const { variant = 'full' } = Astro.props;
+const roles = ['Dueño/a o socio/a', 'Administración y finanzas', 'Responsable de cobranzas', 'Contador/a externo/a', 'Otro'];
+const sizes = ['1 a 10 personas', '11 a 50 personas', '51 a 200 personas', 'Más de 200 personas'];
+const volumes = ['Menos de 150', '150 a 1.000', '1.000 a 5.000', 'Más de 5.000'];
+---
+{variant === 'inline' ? (
+  <form class="cform lead lead-inline" data-provider={site.form.provider} data-key={site.form.key} data-wa={site.contact.whatsapp} data-intro="Hola! Quiero empezar la prueba gratis de 14 días de Cobrova." novalidate>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="fld"><span class="sr-only">Email de trabajo</span><input name="email" type="email" autocomplete="email" placeholder="Email de trabajo" data-label="Email" required /></label>
+    <label class="fld"><span class="sr-only">Empresa</span><input name="empresa" autocomplete="organization" placeholder="Empresa" data-label="Empresa" required minlength="2" /></label>
+    <button type="submit" class="btn btn-primary">Empezar prueba gratis <Icon name="arrow" size={16} /></button>
+    <p class="status" role="status" aria-live="polite"></p>
+  </form>
+) : (
+  <form class="cform lead lead-full" data-provider={site.form.provider} data-key={site.form.key} data-wa={site.contact.whatsapp} data-intro="Hola! Quiero agendar una demo de Cobrova." novalidate>
+    <div class="modes" role="group" aria-label="¿Qué querés hacer?">
+      <button type="button" class="mode" data-mode="demo" aria-pressed="true">Agendar demo</button>
+      <button type="button" class="mode" data-mode="prueba" aria-pressed="false">Probar gratis 14 días</button>
+    </div>
+    <input type="hidden" name="tipo" value="Demo" />
+    <p class="form-lead" data-lead-demo>Una persona del equipo te escribe en menos de 2 h hábiles para coordinar un horario de 20 minutos.</p>
+    <p class="form-lead" data-lead-prueba hidden>Te creamos la cuenta con datos de ejemplo y te ayudamos a importar tus clientes. Sin tarjeta.</p>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="fld"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" data-label="Nombre" required minlength="2" /></label>
+    <label class="fld"><span>Email de trabajo</span><input name="email" type="email" autocomplete="email" data-label="Email" required /></label>
+    <label class="fld"><span>Empresa</span><input name="empresa" autocomplete="organization" data-label="Empresa" required minlength="2" /></label>
+    <label class="fld"><span>Rol</span>
+      <select name="rol" data-label="Rol" required>
+        <option value="">Elegí una opción</option>
+        {roles.map((r) => <option>{r}</option>)}
+      </select>
+    </label>
+    <label class="fld"><span>Tamaño del equipo</span>
+      <select name="tamano" data-label="Tamaño" required>
+        <option value="">Elegí una opción</option>
+        {sizes.map((r) => <option>{r}</option>)}
+      </select>
+    </label>
+    <label class="fld"><span>Comprobantes por mes <small>(aprox.)</small></span>
+      <select name="volumen" data-label="Comprobantes por mes">
+        <option value="">No sé todavía</option>
+        {volumes.map((r) => <option>{r}</option>)}
+      </select>
+    </label>
+    <label class="fld full"><span>Mensaje <small>(opcional)</small></span><textarea name="mensaje" rows="4" data-label="Mensaje" placeholder="Ej.: cobramos cuotas mensuales a 400 clientes y hoy lo hacemos con una planilla."></textarea></label>
+    <button type="submit" class="btn btn-primary full" data-submit><span data-btn-text>Pedir mi demo</span> <Icon name="arrow" size={16} /></button>
+    <p class="status full" role="status" aria-live="polite"></p>
+    <p class="fine full">Al enviar se abre WhatsApp con tus datos listos. No compartimos tu información con terceros.</p>
+  </form>
+)}
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.lead').forEach((form) => {
+    const status = form.querySelector('.status') as HTMLElement;
+    const tipo = form.querySelector<HTMLInputElement>('input[name=tipo]');
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const setMode = (mode: string) => {
+      if (!tipo) return;
+      const trial = mode === 'prueba';
+      form.querySelectorAll<HTMLButtonElement>('.mode').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      tipo.value = trial ? 'Prueba gratis 14 días' : 'Demo';
+      form.dataset.intro = trial ? 'Hola! Quiero empezar la prueba gratis de 14 días de Cobrova.' : 'Hola! Quiero agendar una demo de Cobrova.';
+      form.querySelector<HTMLElement>('[data-lead-demo]')!.hidden = trial;
+      form.querySelector<HTMLElement>('[data-lead-prueba]')!.hidden = !trial;
+      if (submit) submit.querySelector("[data-btn-text]")!.textContent = trial ? "Crear mi cuenta de prueba" : "Pedir mi demo";
+      document.querySelectorAll<HTMLElement>('[data-mode-title]').forEach((el) => { el.textContent = el.dataset[trial ? 'titlePrueba' : 'titleDemo'] ?? el.textContent; });
+    };
+    form.querySelectorAll<HTMLButtonElement>('.mode').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode!)));
+    if (tipo && location.hash === '#prueba') setMode('prueba');
+    window.addEventListener('hashchange', () => { if (tipo && location.hash === '#prueba') setMode('prueba'); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.classList.add('touched');
+        status.textContent = 'Revisá los campos marcados.';
+        (form.querySelector(':invalid') as HTMLElement | null)?.focus();
+        return;
+      }
+      const fd = new FormData(form);
+      if (fd.get('botcheck')) return;
+      const { provider, key, wa, intro } = form.dataset;
+      if (provider === 'whatsapp') {
+        const lines = [...form.querySelectorAll<HTMLInputElement>('[data-label]')]
+          .filter((el) => el.value.trim())
+          .map((el) => `${el.dataset.label}: ${el.value.trim()}`);
+        const text = [intro, '', ...lines].join('\n');
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        status.textContent = 'Abrimos WhatsApp con tus datos listos para enviar.';
+        return;
+      }
+      const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+      btn.disabled = true; status.textContent = 'Enviando…';
+      try {
+        const data = Object.fromEntries(fd) as Record<string, string>;
+        const url = provider === 'web3forms' ? 'https://api.web3forms.com/submit' : (key as string);
+        const body = provider === 'web3forms' ? { ...data, access_key: key } : data;
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(String(r.status));
+        form.reset(); form.classList.remove('touched');
+        status.textContent = '¡Listo! Te escribimos a la brevedad.';
+      } catch {
+        status.textContent = 'No pudimos enviar el formulario. Probá de nuevo o escribinos por WhatsApp.';
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>

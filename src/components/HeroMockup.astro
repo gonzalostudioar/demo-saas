@@ -1,0 +1,118 @@
+---
+/** Panel de Cobrova hecho en HTML/CSS/SVG (sin imágenes). Es decorativo: se expone como una sola imagen accesible. */
+import Icon from './Icon.astro';
+const nav = [
+  { i: 'home', t: 'Inicio' },
+  { i: 'inbox', t: 'Cobranzas', on: true, n: '38' },
+  { i: 'users', t: 'Clientes' },
+  { i: 'flow', t: 'Secuencias' },
+  { i: 'doc', t: 'Facturas' },
+  { i: 'bank', t: 'Conciliación', n: '3' },
+  { i: 'chart', t: 'Reportes' },
+];
+const kpis = [
+  { k: 'Cobrado en diciembre', v: '$ 48.320.500', d: '+18,4%', up: true, spark: '0,22 12,19 24,20 36,14 48,15 60,9 72,10 84,4' },
+  { k: 'Por vencer · 7 días', v: '$ 12.418.000', d: '64 facturas', spark: '0,12 12,14 24,10 36,13 48,9 60,12 72,8 84,10' },
+  { k: 'Vencido', v: '$ 3.095.200', d: '−42%', up: true, spark: '0,4 12,6 24,5 36,10 48,12 60,15 72,18 84,20' },
+  { k: 'Días de cobro (DSO)', v: '23 días', d: '−9 días', up: true, spark: '0,5 12,7 24,6 36,11 48,12 60,16 72,17 84,19' },
+];
+// Cobrado vs proyectado por semana (en millones)
+const weeks = [
+  { w: 'S45', c: 7.2, p: 8 }, { w: 'S46', c: 8.9, p: 9 }, { w: 'S47', c: 9.6, p: 9.5 }, { w: 'S48', c: 11.4, p: 10.5 },
+  { w: 'S49', c: 10.8, p: 11 }, { w: 'S50', c: 12.6, p: 12 }, { w: 'S51', c: 0, p: 13.2 }, { w: 'S52', c: 0, p: 11.8 },
+];
+const max = 14;
+const rows = [
+  { c: 'Ferretería Doña Rosa', cuit: '30-71458812-4', f: 'FA 0003-00004512', v: '12/12', a: '$ 184.000', s: 'ok', st: 'Cobrada' },
+  { c: 'Gimnasio Ancla', cuit: '30-71820457-1', f: 'FB 0003-00004519', v: 'Hoy', a: '$ 96.500', s: 'warn', st: 'Vence hoy' },
+  { c: 'Taller Norte SRL', cuit: '30-70988123-9', f: 'FA 0003-00004498', v: '18/12', a: '$ 412.300', s: 'info', st: 'Promesa 18/12' },
+  { c: 'Vetra Logística', cuit: '30-71233654-2', f: 'FA 0003-00004476', v: '02/12', a: '$ 1.120.000', s: 'bad', st: 'Vencida · 14 d' },
+  { c: 'Colegio San Ulises', cuit: '30-69874521-6', f: 'FB 0003-00004521', v: '20/12', a: '$ 238.900', s: 'muted', st: 'Recordatorio enviado' },
+];
+---
+<div class="mock" role="img" aria-label="Panel de Cobrova: cobrado en diciembre 48 millones de pesos, con recordatorios, pagos acreditados y facturas emitidas en tiempo real.">
+  <div class="mock-glow" aria-hidden="true"></div>
+  <div class="app" aria-hidden="true">
+    <div class="app-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="app-url"><Icon name="lock" size={11} /> app.cobrova.com/cobranzas</span>
+      <span class="app-bar-r mono">dic 2026</span>
+    </div>
+    <div class="app-body">
+      <aside class="app-side">
+        <div class="ws"><span class="ws-logo">DL</span><span><b>Distribuidora Lumbre</b><small>CUIT 30-71598402-7</small></span></div>
+        <ul>
+          {nav.map((n) => (
+            <li class={n.on ? 'on' : ''}><Icon name={n.i} size={15} /> {n.t}{n.n && <em>{n.n}</em>}</li>
+          ))}
+        </ul>
+        <div class="side-card">
+          <span class="mono">Secuencia activa</span>
+          <b>Mayoristas · 30 días</b>
+          <span class="bar"><i style="width:72%"></i></span>
+          <small>214 de 296 clientes al día</small>
+        </div>
+      </aside>
+      <div class="app-main">
+        <div class="app-head">
+          <div><span class="crumb mono">Cobranzas /</span> <b>Resumen</b></div>
+          <div class="search"><Icon name="search" size={13} /> Buscar cliente, CUIT o factura <kbd>⌘K</kbd></div>
+          <span class="seg"><i class="on">Mes</i><i>Trimestre</i></span>
+          <span class="mini-btn"><Icon name="plus" size={13} /> Nueva secuencia</span>
+        </div>
+        <div class="kpis">
+          {kpis.map((k) => (
+            <div class="kpi">
+              <span class="kpi-k">{k.k}</span>
+              <span class="kpi-v">{k.v}</span>
+              <span class={`kpi-d ${k.up ? 'up' : ''}`}>{k.d}</span>
+              <svg class="spark" viewBox="0 0 84 24" preserveAspectRatio="none"><polyline points={k.spark} /></svg>
+            </div>
+          ))}
+        </div>
+        <div class="mid">
+          <div class="card chart-card">
+            <div class="card-h"><b>Cobrado vs. proyectado</b><span class="legend"><i class="lg-c"></i>Cobrado <i class="lg-p"></i>Proyectado</span></div>
+            <div class="bars">
+              {weeks.map((w) => (
+                <div class="bcol">
+                  <div class="bstack">
+                    <span class="bp" style={`height:${(w.p / max) * 100}%`}></span>
+                    {w.c > 0 && <span class="bc" style={`height:${(w.c / max) * 100}%`}></span>}
+                  </div>
+                  <span class="bl mono">{w.w}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="card feed">
+            <div class="card-h"><b>Actividad</b><span class="live"><i></i>en vivo</span></div>
+            <ul>
+              <li><span class="fi ok"><Icon name="check" size={12} stroke={2.2} /></span><span><b>Pago acreditado</b> Ferretería Doña Rosa · $ 184.000<small>Mercado Pago · hace 2 min</small></span></li>
+              <li><span class="fi doc"><Icon name="doc" size={12} /></span><span><b>Factura emitida</b> FA 0003-00004512 · CAE OK<small>ARCA · hace 2 min</small></span></li>
+              <li><span class="fi wa"><Icon name="chat" size={12} /></span><span><b>WhatsApp leído</b> Gimnasio Ancla<small>Recordatorio día 0 · hace 14 min</small></span></li>
+              <li><span class="fi cal"><Icon name="calendar" size={12} /></span><span><b>Promesa de pago</b> Taller Norte · 18/12<small>Google Calendar · hace 1 h</small></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="trow th mono"><span>Cliente</span><span class="hide-s">Comprobante</span><span class="hide-s">Vence</span><span class="r">Importe</span><span>Estado</span></div>
+          {rows.map((r) => (
+            <div class="trow">
+              <span class="cl"><b>{r.c}</b><small class="mono">{r.cuit}</small></span>
+              <span class="mono hide-s">{r.f}</span>
+              <span class="mono hide-s">{r.v}</span>
+              <span class="mono r">{r.a}</span>
+              <span><i class={`chip ${r.s}`}>{r.st}</i></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toasts" aria-hidden="true">
+    <div class="toast t1"><span class="fi ok"><Icon name="check" size={13} stroke={2.2} /></span><span><b>Pago acreditado · $ 184.000</b><small>Doña Rosa · Mercado Pago</small></span></div>
+    <div class="toast t2"><span class="fi doc"><Icon name="doc" size={13} /></span><span><b>Factura A emitida en ARCA</b><small>0003-00004512 · CAE 76491235408211</small></span></div>
+    <div class="toast t3"><span class="fi wa"><Icon name="chat" size={13} /></span><span><b>Recordatorio enviado · 38 clientes</b><small>WhatsApp · secuencia Mayoristas</small></span></div>
+  </div>
+</div>
